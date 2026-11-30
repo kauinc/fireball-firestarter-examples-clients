@@ -4,11 +4,6 @@ import {
   shouldShowWinners,
 } from '../../../domain/round/index.js'
 import {
-  cfCancelRound,
-  cfLockBets,
-  cfSettleRound,
-} from '../../../shared/fireball/cfRequests.js'
-import {
   getCfGameSnapshot,
   subscribeCfGame,
 } from '../../../shared/fireball/cfGameStore.js'
@@ -25,25 +20,6 @@ import {
   localSettleRound,
 } from '../local/localWallet.js'
 
-/**
- * @param {unknown} placements
- * @returns {number[] | null}
- */
-function claimedPlacementsFromRound(placements) {
-  if (!Array.isArray(placements) || placements.length < 3) return null
-  const indexes = []
-  for (let i = 0; i < 3; i += 1) {
-    const entry = placements[i]
-    const n =
-      typeof entry === 'number' || typeof entry === 'string'
-        ? Number(entry)
-        : Number(entry?.doof_index)
-    if (!Number.isFinite(n)) return null
-    indexes.push(n)
-  }
-  return indexes
-}
-
 function hasPendingOrLocked(snapshot) {
   return (
     (snapshot.bets?.length ?? 0) > 0 ||
@@ -52,8 +28,7 @@ function hasPendingOrLocked(snapshot) {
 }
 
 /**
- * Drive lock / settle / cancel from Supabase round lifecycle.
- * Fun → local wallet; coins/money → CF.
+ * Drive the local Fun wallet. The server drives Coins and Money.
  * @param {{
  *   round: Record<string, unknown> | null,
  *   status: string | null,
@@ -116,18 +91,12 @@ export function useRoundWallet({ round, status, fireballReady }) {
       }
     }
 
-    if (!remote) {
-      localSettleRound(roundId, liveRound)
-      finish()
-      return
-    }
-
-    const claimed = claimedPlacementsFromRound(liveRound?.placements)
-    void cfSettleRound(roundId, claimed).finally(finish)
+    localSettleRound(roundId, liveRound)
+    finish()
   }
 
   useEffect(() => {
-    if (!fireballReady || !round?.id || !status) return
+    if (remote || !fireballReady || !round?.id || !status) return
     const roundId = String(round.id)
     const snapshot = getCfGameSnapshot()
 
@@ -151,8 +120,7 @@ export function useRoundWallet({ round, status, fireballReady }) {
         return
       }
       lockSentFor.current = roundId
-      if (remote) void cfLockBets(roundId)
-      else localLockBets(roundId)
+      localLockBets(roundId)
       return
     }
 
@@ -173,14 +141,13 @@ export function useRoundWallet({ round, status, fireballReady }) {
         return
       }
       cancelSentFor.current = roundId
-      if (remote) void cfCancelRound(roundId)
-      else localCancelRound(roundId)
+      localCancelRound(roundId)
     }
   }, [fireballReady, round, status, remote])
 
   // bets-locked during podium → settle; bets-locked during cancel → cancel.
   useEffect(() => {
-    if (!fireballReady) return undefined
+    if (remote || !fireballReady) return undefined
     return subscribeCfGame(() => {
       const liveRound = roundRef.current
       const liveStatus = statusRef.current
@@ -196,8 +163,7 @@ export function useRoundWallet({ round, status, fireballReady }) {
           snap.walletPhase === WalletPhase.Pending
         ) {
           cancelSentFor.current = roundId
-          if (usesCfWallet()) void cfCancelRound(roundId)
-          else localCancelRound(roundId)
+          localCancelRound(roundId)
         }
         return
       }
@@ -216,7 +182,7 @@ export function useRoundWallet({ round, status, fireballReady }) {
         trySettle(roundId, liveRound)
       }
     })
-  }, [fireballReady])
+  }, [fireballReady, remote])
 }
 
 /** @deprecated Use useRoundWallet */

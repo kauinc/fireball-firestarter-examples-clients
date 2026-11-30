@@ -107,18 +107,3 @@ export function cfCarryForward({
     CrazyComboPicks: crazyPayload,
   })
 }
-
-export function cfLockBets(roundId) {
-  return request(CfMessages.LockBets, { RoundId: String(roundId) })
-}
-
-export function cfSettleRound(roundId, claimedPlacements) {
-  return request(CfMessages.SettleRound, {
-    RoundId: String(roundId),
-    ClaimedPlacements: claimedPlacements ?? undefined,
-  })
-}
-
-export function cfCancelRound(roundId) {
-  return request(CfMessages.CancelRound, { RoundId: String(roundId) })
-}
