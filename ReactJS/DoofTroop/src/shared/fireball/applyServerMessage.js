@@ -8,6 +8,7 @@ import {
 } from './cfGameStore.js'
 import { field } from './normalize.js'
 import { isErrorPayload } from 'fireball-fireworks-sdk-client'
+import { getDoofFireball } from './client.js'
 
 /**
  * @param {string | null | undefined} name
@@ -15,6 +16,10 @@ import { isErrorPayload } from 'fireball-fireworks-sdk-client'
  */
 export function applyServerMessage(name, message) {
   if (!message || typeof message !== 'object') return
+
+  const currency = field(message, 'Currency', 'currency')
+  const currentCurrency = getDoofFireball().session?.currency
+  if (currency && currentCurrency && String(currency).toUpperCase() !== String(currentCurrency).toUpperCase()) return
 
   const msgName = String(name ?? field(message, 'Name', 'name') ?? '')
 
