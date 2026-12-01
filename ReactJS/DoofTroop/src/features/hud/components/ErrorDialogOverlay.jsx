@@ -6,6 +6,7 @@ import {
 import { CfMessages } from '../../../shared/fireball/messages.js'
 import { useT } from '../../../shared/i18n/index.js'
 import { useDialogFocus } from '../hooks/useDialogFocus.js'
+import { clearCfError } from '../../../shared/fireball/cfGameStore.js'
 import './error-dialog.css'
 
 function isPayReject(name) {
@@ -42,7 +43,18 @@ export function ErrorDialogOverlay() {
     }
   }, [])
 
-  if (!open || !lastError) return null
+  if (!lastError) return null
+
+  if (!open) {
+    return (
+      <div className="error-notice" role="alert">
+        <p>{lastError.reason}</p>
+        <button type="button" onClick={clearCfError} aria-label={t('label_close')}>
+          ×
+        </button>
+      </div>
+    )
+  }
 
   const title = isPayReject(lastError.name)
     ? t('label_pay_error')
