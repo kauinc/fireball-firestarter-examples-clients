@@ -14,10 +14,12 @@ namespace LuckyWheelSample
         [SerializeField] private WheelSpinner _spinner;
         [SerializeField] private List<WheelSector> _sectors;
         [SerializeField] private ScalePulseAnimation _pulseAnimation;
-
+        [SerializeField] private InfoView _infoView;
+        
         [Header("UI")] 
         [SerializeField] private Image _loadingImage;
         [SerializeField] private Button _spinButton;
+        [SerializeField] private Button _infoButton;
         [SerializeField] private Button _betDecreaseButton;
         [SerializeField] private Button _betIncreaseButton;
         [SerializeField] private Text _resultText;
@@ -30,20 +32,26 @@ namespace LuckyWheelSample
         public event Action OnSpinStopped;
         public event Action OnClickBetDecrease;
         public event Action OnClickBetIncrease;
+        public event Action<Symbol> OnTestSpin;
 
         private Coroutine _spinStartCoroutine;
         private Coroutine _spinStopCoroutine;
 
         private void Awake()
         {
+            _infoView.Hide();
+            _infoView.OnClickSymbol += OnClickInfoSymbol;
             _spinButton.onClick.AddListener(() => OnClickSpin?.Invoke());
+            _infoButton.onClick.AddListener(_infoView.Show);
             _betDecreaseButton.onClick.AddListener(() => OnClickBetDecrease?.Invoke());
             _betIncreaseButton.onClick.AddListener(() => OnClickBetIncrease?.Invoke());
         }
 
         private void OnDestroy()
         {
+            _infoView.OnClickSymbol -= OnClickInfoSymbol;
             _spinButton.onClick.RemoveAllListeners();
+            _infoButton.onClick.RemoveAllListeners();
             _betDecreaseButton.onClick.RemoveAllListeners();
             _betIncreaseButton.onClick.RemoveAllListeners();
         }
@@ -160,6 +168,12 @@ namespace LuckyWheelSample
                 return;
 
             _pulseAnimation.StartAnimation(winSector.Label.transform, 1);
+        }
+        
+        private void OnClickInfoSymbol(Symbol symbol)
+        {
+            _infoView.Hide();
+            OnTestSpin?.Invoke(symbol);
         }
     }
 }

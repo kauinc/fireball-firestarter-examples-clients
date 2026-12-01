@@ -41,6 +41,7 @@ namespace LuckyWheelSample
             _view.OnClickBetDecrease += OnBetDecreaseClicked;
             _view.OnClickBetIncrease += OnBetIncreaseClicked;
             _view.OnSpinStopped += OnSpinStopped;
+            _view.OnTestSpin += OnTestSpin;
         }
 
         public void Dispose()
@@ -50,6 +51,7 @@ namespace LuckyWheelSample
             _view.OnClickBetDecrease -= OnBetDecreaseClicked;
             _view.OnClickBetIncrease -= OnBetIncreaseClicked;
             _view.OnSpinStopped -= OnSpinStopped;
+            _view.OnTestSpin -= OnTestSpin;
         }
 
         private void Initialize()
@@ -100,6 +102,11 @@ namespace LuckyWheelSample
 
         private void OnSpinClicked()
         {
+            TrySpin();
+        }
+
+        private void TrySpin(Symbol? testSymbol = null)
+        {
             if (_status == WheelStatus.Spinning)
                 return;
 
@@ -108,17 +115,17 @@ namespace LuckyWheelSample
                 _view.ShowError("Not enough balance!");
                 return;
             }
-            
+
             SetStatus(WheelStatus.Spinning);
 
             _gameState.IsSpinning = true;
             _gameState.WinAmount = 0;
             _gameState.Balance -= _gameState.BetAmount;
             _view.UpdateBalance(_gameState);
-            
+
             _view.StartSpin();
-            
-            var request = new SpinRequest(_gameState.BetAmount, _fireball.CurrentSession);
+
+            var request = new SpinRequest(_gameState.BetAmount, testSymbol, _fireball.CurrentSession);
             _fireball.SendRequest<SpinRequest, SpinResponse>(request, OnSpinResult, OnSpinError);
         }
 
@@ -165,6 +172,12 @@ namespace LuckyWheelSample
             {
                 _view.LoseAnimation(_gameState.Symbol);
             }
+        }
+        
+        private void OnTestSpin(Symbol testSymbol)
+        {
+            Debug.Log($"testSymbol: {testSymbol}");
+            TrySpin(testSymbol);
         }
 
         private void OnJackpotUpdated(JackpotUpdateMessage jackpotMessage)
