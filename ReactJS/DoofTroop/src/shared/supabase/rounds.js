@@ -39,7 +39,6 @@ const ROUND_COLUMNS = [
   'protocol_version',
   'profile_version',
   'game_rules_version',
-  'test_money_only',
 ].join(',')
 
 const REALTIME_CHANNEL_PREFIX = 'rounds_realtime'
