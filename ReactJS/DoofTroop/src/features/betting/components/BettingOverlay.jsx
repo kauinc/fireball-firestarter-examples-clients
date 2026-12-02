@@ -28,6 +28,7 @@ import {
 import { RoundState } from '../../../domain/round/index.js'
 import {
   getMaxBetPerTarget,
+  getMaxRoundStake,
   largestChipAtMost,
   useChipLadder,
 } from '../state/chipLadderStore.js'
@@ -295,7 +296,11 @@ function BettingRoundSession({
     const key = betTargetKey(target)
     const existing = bets.find((bet) => bet.key === key)
     const current = existing ? stackTotal(existing.chips) : 0
-    const remaining = roundMoney(getMaxBetPerTarget() - current)
+    const boardStake = bets.reduce((sum, bet) => sum + stackTotal(bet.chips), 0)
+    const remaining = roundMoney(Math.min(
+      getMaxBetPerTarget() - current,
+      getMaxRoundStake() - boardStake,
+    ))
     if (!(remaining > 0)) {
       playSfx('betReject')
       return false

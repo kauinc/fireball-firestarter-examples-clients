@@ -11,6 +11,7 @@ import {
   getDoofFireball,
 } from './client.js'
 import { usesCfWallet } from './gameMode.js'
+import { navigateHome } from './homeNavigation.js'
 import { applyHowToPlayVisibility } from './howToPlayStore.js'
 import { setGamePaused } from './pauseStore.js'
 import { selectNearestChip } from './selectedChipStore.js'
@@ -127,7 +128,7 @@ export function attachGciBridge() {
     setGamePaused(Boolean(pause))
   }
   gci.onCloseGame = () => {
-    fireball.goHomePage()
+    navigateHome(fireball)
   }
   gci.onBalanceUpdated = () => {
     void refreshBalanceFromOperator()

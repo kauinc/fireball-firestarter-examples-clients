@@ -4,9 +4,9 @@ import {
   markCarryForwardCharged,
   wasCarryForwardCharged,
 } from '../state/carryForwardBetsStore.js'
-import { useCanRepeatLastBets } from '../state/lastRoundBetsStore.js'
+import { getLastRoundBets, useCanRepeatLastBets } from '../state/lastRoundBetsStore.js'
 import { getBalance } from '../state/balanceStore.js'
-import { getMaxBetPerTarget } from '../state/chipLadderStore.js'
+import { exceedsRoundStake, getMaxBetPerTarget } from '../state/chipLadderStore.js'
 import { emptyCrazyComboPicks } from '../constants/combo.js'
 import { positionsForMetal } from '../constants/positions.js'
 import { betTargetKey } from '../utils/betTargets.js'
@@ -47,7 +47,7 @@ function isInsufficient(reason) {
 
 function exceedsMaxBet(bets) {
   const max = getMaxBetPerTarget()
-  return bets.some((bet) => stackTotal(bet.chips) > max)
+  return exceedsRoundStake(betsStakeTotal(bets)) || bets.some((bet) => stackTotal(bet.chips) > max)
 }
 
 function betsStakeTotal(bets) {
@@ -148,6 +148,11 @@ export function useChipBets(
         return
       }
 
+      if (exceedsMaxBet(carry.bets)) {
+        clearCarryForwardSeed(roundId)
+        onCarryForwardRejectedRef.current?.()
+        return
+      }
       const result = remote
         ? await cfCarryForward({
             roundId,
@@ -189,6 +194,7 @@ export function useChipBets(
       const nextStake = roundMoney(
         betsStakeTotal(getCfGameSnapshot().bets) + amount,
       )
+      if (exceedsRoundStake(nextStake)) return false
       if (nextStake > getBalance()) {
         gciOpenDepositMenu()
         return false
@@ -277,6 +283,7 @@ export function useChipBets(
 
   const repeatLastBets = useCallback(async () => {
     if (!roundId) return false
+    if (exceedsMaxBet(getLastRoundBets()?.bets ?? [])) return false
     const result = remote
       ? await cfRepeatLast(roundId)
       : localRepeatLast(roundId)
@@ -299,7 +306,7 @@ export function useChipBets(
         })),
       )
     ) {
-      // soft reject when every stack is already at max
+      return false
     }
     const result = remote
       ? await cfDoubleBets(roundId)
