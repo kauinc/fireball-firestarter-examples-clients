@@ -13,10 +13,12 @@ namespace FruitsSample
         [Header("Game")] 
         [SerializeField] private RectTransform _slots;
         [SerializeField] private ReelView[] _reels;
+        [SerializeField] private InfoView _info;
 
         [Header("UI")] 
         [SerializeField] private Image _loadingImage;
         [SerializeField] private Button _spinButton;
+        [SerializeField] private Button _infoButton;
         [SerializeField] private Button _betDecreaseButton;
         [SerializeField] private Button _betIncreaseButton;
         [SerializeField] private Text _resultText;
@@ -34,20 +36,26 @@ namespace FruitsSample
         public event Action OnSpinStopped;
         public event Action OnClickBetDecrease;
         public event Action OnClickBetIncrease;
+        public event Action<Symbol[]> OnTestSymbols;
         
         private Coroutine _spinStartCoroutine;
         private Coroutine _spinStopCoroutine;
 
         private void Awake()
         {
+            _info.Hide();
+            _info.OnClickCombination += OnClickTestCombination;
             _spinButton.onClick.AddListener(() => OnClickSpin?.Invoke());
+            _infoButton.onClick.AddListener(() => _info.Show());
             _betDecreaseButton.onClick.AddListener(() => OnClickBetDecrease?.Invoke());
             _betIncreaseButton.onClick.AddListener(() => OnClickBetIncrease?.Invoke());
         }
 
         private void OnDestroy()
         {
+            _info.OnClickCombination -= OnClickTestCombination;
             _spinButton.onClick.RemoveAllListeners();
+            _infoButton.onClick.RemoveAllListeners();
             _betDecreaseButton.onClick.RemoveAllListeners();
             _betIncreaseButton.onClick.RemoveAllListeners();
         }
@@ -178,6 +186,12 @@ namespace FruitsSample
                 }
             }
             return false;
+        }
+
+        private void OnClickTestCombination(Symbol[] symbols)
+        {
+            _info.Hide();
+            OnTestSymbols?.Invoke(symbols);
         }
     }
 }
