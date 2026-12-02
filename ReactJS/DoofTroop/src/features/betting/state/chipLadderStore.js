@@ -25,15 +25,17 @@ let chipValues = [...MONEY_CHIP_VALUES]
 let defaultChipValue = MONEY_DEFAULT_CHIP
 /** Max stake per target in HUD units. */
 let maxBetPerTarget = MONEY_MAX_BET
+let maxRoundStake = Infinity
 
 function emit() {
   for (const listener of listeners) listener()
 }
 
 function commit(nextChips, nextDefault, nextMax) {
-  chipValues = Object.freeze([...nextChips])
-  defaultChipValue = nextDefault
-  maxBetPerTarget = nextMax
+  const chips = nextChips.filter((value) => value <= maxRoundStake)
+  chipValues = Object.freeze([...chips])
+  defaultChipValue = chips.includes(nextDefault) ? nextDefault : (chips[0] ?? 0)
+  maxBetPerTarget = Math.min(nextMax, maxRoundStake)
   emit()
 }
 
@@ -43,6 +45,14 @@ export function getChipValues() {
 
 export function getDefaultChipValue() {
   return defaultChipValue
+}
+
+export function getMaxRoundStake() {
+  return maxRoundStake
+}
+
+export function exceedsRoundStake(amount) {
+  return !Number.isFinite(amount) || Math.round(amount * 100) > Math.round(maxRoundStake * 100)
 }
 
 export function getMaxBetPerTarget() {
@@ -90,6 +100,10 @@ export function largestChipAtMost(maxAmount) {
  * @param {import('fireball-fireworks-sdk-client').AuthResponse | null | undefined} auth
  */
 export function applyChipLadderFromSession(session, auth = null) {
+  const state = auth?.GameState ?? auth?.gameState
+  const rawMaximum = state?.MaxRoundStake ?? state?.maxRoundStake
+  const maximum = rawMaximum == null ? Infinity : Number(rawMaximum)
+  maxRoundStake = maximum === Infinity ? Infinity : Number.isFinite(maximum) && maximum >= 0 ? maximum : 0
   const mode = getGameMode() || session?.gameMode || GameMode.fun
   // Fireball puts Client-side Admin vars on auth.client_side (Ares path).
   const vars = extractBetVars(auth)

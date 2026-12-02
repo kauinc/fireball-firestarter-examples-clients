@@ -3,6 +3,7 @@ import {
   getDoofFireball,
   useCfGameState,
 } from '../../../shared/fireball/index.js'
+import { hasHomeDestination, navigateHome } from '../../../shared/fireball/homeNavigation.js'
 import { CfMessages } from '../../../shared/fireball/messages.js'
 import { useT } from '../../../shared/i18n/index.js'
 import { useDialogFocus } from '../hooks/useDialogFocus.js'
@@ -37,7 +38,7 @@ export function ErrorDialogOverlay() {
 
   const onHome = useCallback(() => {
     try {
-      getDoofFireball().goHomePage()
+      navigateHome(getDoofFireball())
     } catch {
       window.location.assign('/')
     }
@@ -93,6 +94,7 @@ export function ErrorDialogOverlay() {
             type="button"
             className="error-dialog__btn error-dialog__btn--secondary"
             onClick={onHome}
+            disabled={!hasHomeDestination(getDoofFireball().session)}
           >
             {t('label_home')}
           </button>
