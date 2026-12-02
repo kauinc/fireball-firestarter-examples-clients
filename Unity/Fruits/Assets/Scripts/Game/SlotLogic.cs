@@ -158,7 +158,7 @@ namespace FruitsSample
 
             if (isWin)
             {
-                _view.StartWin(_gameState.Symbols[0]);
+                _view.StartWin(_gameState.Symbols[0], _gameState.WinAmount, _gameState.Currency);
             }
         }
         

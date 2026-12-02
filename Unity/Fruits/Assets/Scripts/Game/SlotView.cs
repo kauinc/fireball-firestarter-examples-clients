@@ -25,6 +25,7 @@ namespace FruitsSample
         [SerializeField] private Text _betText;
         [SerializeField] private Text _winText;
         [SerializeField] private Text _balanceText;
+        [SerializeField] private Text _winBigText;
 
         [Header("Settings")] 
         [SerializeField] private float _spinDuration = 1f;
@@ -159,13 +160,20 @@ namespace FruitsSample
             OnSpinStopped?.Invoke();
         }
 
-        public void StartWin(Symbol winSymbol)
+        public void StartWin(Symbol winSymbol, long winAmount, string winCurrency)
         {
             var winReels = _reels.Where(r=>r.FinalSymbol == winSymbol).ToArray();
             foreach (var reel in winReels)
             {
                 reel.StartWin();
             }
+            _winBigText.gameObject.SetActive(true);
+            StartCoroutine(AnimationHelper.ScaleUp(_winBigText.transform, Vector3.zero, Vector3.one, 0.5f));
+            StartCoroutine(AnimationHelper.CountWin(0, winAmount, 1.2f, 
+                (win) =>
+                {
+                    _winBigText.text = CurrencyHelper.FormatMoney(win, winCurrency);
+                }));
         }
 
         private void StopWinAnimation()
@@ -174,6 +182,7 @@ namespace FruitsSample
             {
                 reel.StopWin();
             }
+            _winBigText.gameObject.SetActive(false);
         }
         
         private bool IsSpinning()
