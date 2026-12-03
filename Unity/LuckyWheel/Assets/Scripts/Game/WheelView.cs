@@ -27,6 +27,8 @@ namespace LuckyWheelSample
         [SerializeField] private Text _winText;
         [SerializeField] private Text _jackpotText;
         [SerializeField] private Text _balanceText;
+        [SerializeField] private Text _winBigText;
+
 
         public event Action OnClickSpin;
         public event Action OnSpinStopped;
@@ -147,18 +149,27 @@ namespace LuckyWheelSample
             OnSpinStopped?.Invoke();
         }
 
-        public void StartWin(Symbol symbol)
+        public void StartWin(Symbol winSymbol, long winAmount, string winCurrency)
         {
-            var winSector = _sectors.Find(s => s.Symbol == symbol);
+            var winSector = _sectors.Find(s => s.Symbol == winSymbol);
             if (winSector == null)
                 return;
 
             _pulseAnimation.StartAnimation(winSector.Image.transform);
+            _winBigText.gameObject.SetActive(true);
+            StartCoroutine(AnimationHelper.ScaleUp(_winBigText.transform, Vector3.zero, Vector3.one, 0.5f));
+            StartCoroutine(AnimationHelper.CountWin(0, winAmount, winSymbol == Symbol.Jackpot ? 2.5f : 1.2f, 
+                (win) =>
+                {
+                    _winBigText.text = CurrencyHelper.FormatMoney(win, winCurrency);
+                }));
+
         }
 
         private void StopWinAnimation()
         {
             _pulseAnimation.StopAnimation();
+            _winBigText.gameObject.SetActive(false);
         }
 
         public void LoseAnimation(Symbol symbol)

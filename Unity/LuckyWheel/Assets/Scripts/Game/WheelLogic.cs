@@ -20,6 +20,7 @@ namespace LuckyWheelSample
         private WheelStatus _status = WheelStatus.None;
         private WheelGameState _gameState = null;
         private JackpotDetail _jackpot = null;
+        private long? _jackpotNew = 0;
         
         private readonly long[] _bets = new long[]{ 50, 100, 200, 500, 1000, 2000 };
 
@@ -166,12 +167,14 @@ namespace LuckyWheelSample
 
             if (isWin)
             {
-                _view.StartWin(_gameState.Symbol);
+                _view.StartWin(_gameState.Symbol, _gameState.WinAmount, _gameState.Currency);
             }
             else
             {
                 _view.LoseAnimation(_gameState.Symbol);
             }
+
+            CheckJackpotUpdate();
         }
         
         private void OnTestSpin(Symbol testSymbol)
@@ -188,8 +191,26 @@ namespace LuckyWheelSample
             if(_jackpot == null)
                 return;
 
-            _jackpot.Value = jackpotMessage.amountPlayerCurrency;
-            _view.SetJackpot(_jackpot.Value, _gameState.Currency);
+            _jackpotNew = jackpotMessage.amountPlayerCurrency;
+        }
+
+        private void CheckJackpotUpdate()
+        {
+            if (_jackpotNew == null)
+                return;
+
+            if (_jackpot.Value < _jackpotNew.Value)
+            {
+                var preJackpotValue = _jackpot.Value;
+                _jackpot.Value = _jackpotNew.Value;
+                _view.StartCoroutine(AnimationHelper.CountWin(preJackpotValue, _jackpotNew.Value, 0.6f,
+                    (jackpot) => { _view.SetJackpot(jackpot, _gameState.Currency); }));
+            }
+            else
+            {
+                _jackpot.Value = _jackpotNew.Value;
+                _view.SetJackpot(_jackpot.Value, _gameState.Currency);
+            }
         }
 
         private void OnBetDecreaseClicked()
