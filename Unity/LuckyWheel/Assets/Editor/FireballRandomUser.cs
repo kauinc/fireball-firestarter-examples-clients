@@ -6,7 +6,7 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class FireballRandomUser
 {
-    private const string ResourcePath = "Fruits_FireballSettings";
+    private const string ResourcePath = "LuckyWheel_FireballSettings";
 
     static FireballRandomUser()
     {

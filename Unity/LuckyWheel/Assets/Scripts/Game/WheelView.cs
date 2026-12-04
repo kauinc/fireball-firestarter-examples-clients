@@ -14,10 +14,12 @@ namespace LuckyWheelSample
         [SerializeField] private WheelSpinner _spinner;
         [SerializeField] private List<WheelSector> _sectors;
         [SerializeField] private ScalePulseAnimation _pulseAnimation;
-
+        [SerializeField] private InfoView _infoView;
+        
         [Header("UI")] 
         [SerializeField] private Image _loadingImage;
         [SerializeField] private Button _spinButton;
+        [SerializeField] private Button _infoButton;
         [SerializeField] private Button _betDecreaseButton;
         [SerializeField] private Button _betIncreaseButton;
         [SerializeField] private Text _resultText;
@@ -25,25 +27,33 @@ namespace LuckyWheelSample
         [SerializeField] private Text _winText;
         [SerializeField] private Text _jackpotText;
         [SerializeField] private Text _balanceText;
+        [SerializeField] private Text _winBigText;
+
 
         public event Action OnClickSpin;
         public event Action OnSpinStopped;
         public event Action OnClickBetDecrease;
         public event Action OnClickBetIncrease;
+        public event Action<Symbol> OnTestSpin;
 
         private Coroutine _spinStartCoroutine;
         private Coroutine _spinStopCoroutine;
 
         private void Awake()
         {
+            _infoView.Hide();
+            _infoView.OnClickSymbol += OnClickInfoSymbol;
             _spinButton.onClick.AddListener(() => OnClickSpin?.Invoke());
+            _infoButton.onClick.AddListener(_infoView.Show);
             _betDecreaseButton.onClick.AddListener(() => OnClickBetDecrease?.Invoke());
             _betIncreaseButton.onClick.AddListener(() => OnClickBetIncrease?.Invoke());
         }
 
         private void OnDestroy()
         {
+            _infoView.OnClickSymbol -= OnClickInfoSymbol;
             _spinButton.onClick.RemoveAllListeners();
+            _infoButton.onClick.RemoveAllListeners();
             _betDecreaseButton.onClick.RemoveAllListeners();
             _betIncreaseButton.onClick.RemoveAllListeners();
         }
@@ -139,18 +149,27 @@ namespace LuckyWheelSample
             OnSpinStopped?.Invoke();
         }
 
-        public void StartWin(Symbol symbol)
+        public void StartWin(Symbol winSymbol, long winAmount, string winCurrency)
         {
-            var winSector = _sectors.Find(s => s.Symbol == symbol);
+            var winSector = _sectors.Find(s => s.Symbol == winSymbol);
             if (winSector == null)
                 return;
 
             _pulseAnimation.StartAnimation(winSector.Image.transform);
+            _winBigText.gameObject.SetActive(true);
+            StartCoroutine(AnimationHelper.ScaleUp(_winBigText.transform, Vector3.zero, Vector3.one, 0.5f));
+            StartCoroutine(AnimationHelper.CountWin(0, winAmount, winSymbol == Symbol.Jackpot ? 2.5f : 1.2f, 
+                (win) =>
+                {
+                    _winBigText.text = CurrencyHelper.FormatMoney(win, winCurrency);
+                }));
+
         }
 
         private void StopWinAnimation()
         {
             _pulseAnimation.StopAnimation();
+            _winBigText.gameObject.SetActive(false);
         }
 
         public void LoseAnimation(Symbol symbol)
@@ -160,6 +179,12 @@ namespace LuckyWheelSample
                 return;
 
             _pulseAnimation.StartAnimation(winSector.Label.transform, 1);
+        }
+        
+        private void OnClickInfoSymbol(Symbol symbol)
+        {
+            _infoView.Hide();
+            OnTestSpin?.Invoke(symbol);
         }
     }
 }

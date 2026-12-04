@@ -8,11 +8,13 @@ namespace LuckyWheelSample
         public const string NAME = "spin-request";
         
         public long BetAmount;
+        public Symbol? TestSymbol;
 
-        public SpinRequest(long betAmount, FireballSession session)
+        public SpinRequest(long betAmount, Symbol? testSymbol, FireballSession session)
             : base(NAME, session)
         {
             BetAmount = betAmount;
+            TestSymbol = testSymbol;
         }
     }
 }

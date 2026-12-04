@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GameAtlas
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 1
+      compressionQuality: 50
+      maxTextureSize: 2048
+      textureCompression: 0
+      filterMode: 1
+      generateMipMaps: 0
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings:
+    - serializedVersion: 3
+      m_BuildTarget: DefaultTexturePlatform
+      m_MaxTextureSize: 2048
+      m_ResizeAlgorithm: 0
+      m_TextureFormat: -1
+      m_TextureCompression: 1
+      m_CompressionQuality: 50
+      m_CrunchedCompression: 1
+      m_AllowsAlphaSplitting: 0
+      m_Overridden: 0
+      m_IgnorePlatformSupport: 0
+      m_AndroidETC2FallbackOverride: 0
+      m_ForceMaximumCompressionQuality_BC6H_BC7: 0
+    packingSettings:
+      serializedVersion: 2
+      padding: 8
+      blockOffset: 1
+      allowAlphaSplitting: 0
+      enableRotation: 0
+      enableTightPacking: 0
+      enableAlphaDilation: 0
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: 2800000, guid: 2a5453fb723cc4457951ac1760241239, type: 3}
+    - {fileID: 2800000, guid: 5cb3e9f4186634b14ae8d4b9ee1c330a, type: 3}
+    - {fileID: 2800000, guid: b59556a2628bc4a078afe80edf862408, type: 3}
+    - {fileID: 2800000, guid: b099ebdae15964dc987487f029de961d, type: 3}
+    - {fileID: 2800000, guid: 5cc82bdca68b34d51be9eed4a4a3b29a, type: 3}
+    - {fileID: 2800000, guid: 7d6eeb199badf4b36a84469d3384ce8e, type: 3}
+    - {fileID: 2800000, guid: a4110224f551f4cec9cd1ea6dc3cc295, type: 3}
+    - {fileID: 2800000, guid: 8394c139733bf40a484cf962877656a1, type: 3}
+    - {fileID: 2800000, guid: eb3e8a6e35b8e430786f1c6b520d1f80, type: 3}
+    - {fileID: 2800000, guid: 9b0c15858b0b44e79895bc99443f85da, type: 3}
+    - {fileID: 2800000, guid: bedf7c3ce4458408fac79b30db2ac1ca, type: 3}
+    - {fileID: 2800000, guid: e2003251a55854f0184acbc6d9fa9ad0, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - e2003251a55854f0184acbc6d9fa9ad0: 21300000
+    - b59556a2628bc4a078afe80edf862408: 21300000
+    - a4110224f551f4cec9cd1ea6dc3cc295: 21300000
+    - 5cb3e9f4186634b14ae8d4b9ee1c330a: 21300000
+    - 9b0c15858b0b44e79895bc99443f85da: 21300000
+    - 7d6eeb199badf4b36a84469d3384ce8e: 21300000
+    - 8394c139733bf40a484cf962877656a1: 21300000
+    - b099ebdae15964dc987487f029de961d: 29796349
+    - b099ebdae15964dc987487f029de961d: 1464092215
+    - b099ebdae15964dc987487f029de961d: -153985715
+    - b099ebdae15964dc987487f029de961d: -2007466153
+    - b099ebdae15964dc987487f029de961d: -572787970
+    - b099ebdae15964dc987487f029de961d: -382375222
+    - b099ebdae15964dc987487f029de961d: 1586490423
+    - b099ebdae15964dc987487f029de961d: 1460780421
+    - 2a5453fb723cc4457951ac1760241239: 21300000
+    - bedf7c3ce4458408fac79b30db2ac1ca: 21300000
+    - 5cc82bdca68b34d51be9eed4a4a3b29a: 21300000
+    - eb3e8a6e35b8e430786f1c6b520d1f80: 21300000
+  m_MasterAtlas: {fileID: 0}
+  m_PackedSprites:
+  - {fileID: 21300000, guid: e2003251a55854f0184acbc6d9fa9ad0, type: 3}
+  - {fileID: 21300000, guid: b59556a2628bc4a078afe80edf862408, type: 3}
+  - {fileID: 21300000, guid: a4110224f551f4cec9cd1ea6dc3cc295, type: 3}
+  - {fileID: 21300000, guid: 5cb3e9f4186634b14ae8d4b9ee1c330a, type: 3}
+  - {fileID: 21300000, guid: 9b0c15858b0b44e79895bc99443f85da, type: 3}
+  - {fileID: 21300000, guid: 7d6eeb199badf4b36a84469d3384ce8e, type: 3}
+  - {fileID: 21300000, guid: 8394c139733bf40a484cf962877656a1, type: 3}
+  - {fileID: 29796349, guid: b099ebdae15964dc987487f029de961d, type: 3}
+  - {fileID: 1464092215, guid: b099ebdae15964dc987487f029de961d, type: 3}
+  - {fileID: -153985715, guid: b099ebdae15964dc987487f029de961d, type: 3}
+  - {fileID: -2007466153, guid: b099ebdae15964dc987487f029de961d, type: 3}
+  - {fileID: -572787970, guid: b099ebdae15964dc987487f029de961d, type: 3}
+  - {fileID: -382375222, guid: b099ebdae15964dc987487f029de961d, type: 3}
+  - {fileID: 1586490423, guid: b099ebdae15964dc987487f029de961d, type: 3}
+  - {fileID: 1460780421, guid: b099ebdae15964dc987487f029de961d, type: 3}
+  - {fileID: 21300000, guid: 2a5453fb723cc4457951ac1760241239, type: 3}
+  - {fileID: 21300000, guid: bedf7c3ce4458408fac79b30db2ac1ca, type: 3}
+  - {fileID: 21300000, guid: 5cc82bdca68b34d51be9eed4a4a3b29a, type: 3}
+  - {fileID: 21300000, guid: eb3e8a6e35b8e430786f1c6b520d1f80, type: 3}
+  m_PackedSpriteNamesToIndex:
+  - background
+  - logo
+  - wheel-inside
+  - button
+  - fireball-logo-1
+  - wheel-frame
+  - wheel-tip
+  - lucky-wheel-lemon
+  - lucky-wheel-bell
+  - lucky-wheel-crown
+  - lucky-wheel-cherry
+  - lucky-wheel-clover
+  - lucky-wheel-tomato
+  - lucky-wheel-diamond
+  - lucky-wheel-star
+  - button_outline
+  - icon-180x180
+  - pointer
+  - fireball-logo-2
+  m_RenderDataMap: {}
+  m_Tag: GameAtlas
+  m_IsVariant: 0

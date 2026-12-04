@@ -20,6 +20,7 @@ namespace LuckyWheelSample
         private WheelStatus _status = WheelStatus.None;
         private WheelGameState _gameState = null;
         private JackpotDetail _jackpot = null;
+        private long? _jackpotNew = 0;
         
         private readonly long[] _bets = new long[]{ 50, 100, 200, 500, 1000, 2000 };
 
@@ -41,6 +42,7 @@ namespace LuckyWheelSample
             _view.OnClickBetDecrease += OnBetDecreaseClicked;
             _view.OnClickBetIncrease += OnBetIncreaseClicked;
             _view.OnSpinStopped += OnSpinStopped;
+            _view.OnTestSpin += OnTestSpin;
         }
 
         public void Dispose()
@@ -50,6 +52,7 @@ namespace LuckyWheelSample
             _view.OnClickBetDecrease -= OnBetDecreaseClicked;
             _view.OnClickBetIncrease -= OnBetIncreaseClicked;
             _view.OnSpinStopped -= OnSpinStopped;
+            _view.OnTestSpin -= OnTestSpin;
         }
 
         private void Initialize()
@@ -100,6 +103,11 @@ namespace LuckyWheelSample
 
         private void OnSpinClicked()
         {
+            TrySpin();
+        }
+
+        private void TrySpin(Symbol? testSymbol = null)
+        {
             if (_status == WheelStatus.Spinning)
                 return;
 
@@ -108,17 +116,17 @@ namespace LuckyWheelSample
                 _view.ShowError("Not enough balance!");
                 return;
             }
-            
+
             SetStatus(WheelStatus.Spinning);
 
             _gameState.IsSpinning = true;
             _gameState.WinAmount = 0;
             _gameState.Balance -= _gameState.BetAmount;
             _view.UpdateBalance(_gameState);
-            
+
             _view.StartSpin();
-            
-            var request = new SpinRequest(_gameState.BetAmount, _fireball.CurrentSession);
+
+            var request = new SpinRequest(_gameState.BetAmount, testSymbol, _fireball.CurrentSession);
             _fireball.SendRequest<SpinRequest, SpinResponse>(request, OnSpinResult, OnSpinError);
         }
 
@@ -159,12 +167,20 @@ namespace LuckyWheelSample
 
             if (isWin)
             {
-                _view.StartWin(_gameState.Symbol);
+                _view.StartWin(_gameState.Symbol, _gameState.WinAmount, _gameState.Currency);
             }
             else
             {
                 _view.LoseAnimation(_gameState.Symbol);
             }
+
+            CheckJackpotUpdate();
+        }
+        
+        private void OnTestSpin(Symbol testSymbol)
+        {
+            Debug.Log($"testSymbol: {testSymbol}");
+            TrySpin(testSymbol);
         }
 
         private void OnJackpotUpdated(JackpotUpdateMessage jackpotMessage)
@@ -175,8 +191,26 @@ namespace LuckyWheelSample
             if(_jackpot == null)
                 return;
 
-            _jackpot.Value = jackpotMessage.amountPlayerCurrency;
-            _view.SetJackpot(_jackpot.Value, _gameState.Currency);
+            _jackpotNew = jackpotMessage.amountPlayerCurrency;
+        }
+
+        private void CheckJackpotUpdate()
+        {
+            if (_jackpotNew == null)
+                return;
+
+            if (_jackpot.Value < _jackpotNew.Value)
+            {
+                var preJackpotValue = _jackpot.Value;
+                _jackpot.Value = _jackpotNew.Value;
+                _view.StartCoroutine(AnimationHelper.CountWin(preJackpotValue, _jackpotNew.Value, 0.6f,
+                    (jackpot) => { _view.SetJackpot(jackpot, _gameState.Currency); }));
+            }
+            else
+            {
+                _jackpot.Value = _jackpotNew.Value;
+                _view.SetJackpot(_jackpot.Value, _gameState.Currency);
+            }
         }
 
         private void OnBetDecreaseClicked()
