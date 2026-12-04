@@ -13,16 +13,19 @@ namespace FruitsSample
         [Header("Game")] 
         [SerializeField] private RectTransform _slots;
         [SerializeField] private ReelView[] _reels;
+        [SerializeField] private InfoView _info;
 
         [Header("UI")] 
         [SerializeField] private Image _loadingImage;
         [SerializeField] private Button _spinButton;
+        [SerializeField] private Button _infoButton;
         [SerializeField] private Button _betDecreaseButton;
         [SerializeField] private Button _betIncreaseButton;
         [SerializeField] private Text _resultText;
         [SerializeField] private Text _betText;
         [SerializeField] private Text _winText;
         [SerializeField] private Text _balanceText;
+        [SerializeField] private Text _winBigText;
 
         [Header("Settings")] 
         [SerializeField] private float _spinDuration = 1f;
@@ -34,20 +37,26 @@ namespace FruitsSample
         public event Action OnSpinStopped;
         public event Action OnClickBetDecrease;
         public event Action OnClickBetIncrease;
+        public event Action<Symbol[]> OnTestSymbols;
         
         private Coroutine _spinStartCoroutine;
         private Coroutine _spinStopCoroutine;
 
         private void Awake()
         {
+            _info.Hide();
+            _info.OnClickCombination += OnClickTestCombination;
             _spinButton.onClick.AddListener(() => OnClickSpin?.Invoke());
+            _infoButton.onClick.AddListener(() => _info.Show());
             _betDecreaseButton.onClick.AddListener(() => OnClickBetDecrease?.Invoke());
             _betIncreaseButton.onClick.AddListener(() => OnClickBetIncrease?.Invoke());
         }
 
         private void OnDestroy()
         {
+            _info.OnClickCombination -= OnClickTestCombination;
             _spinButton.onClick.RemoveAllListeners();
+            _infoButton.onClick.RemoveAllListeners();
             _betDecreaseButton.onClick.RemoveAllListeners();
             _betIncreaseButton.onClick.RemoveAllListeners();
         }
@@ -151,13 +160,20 @@ namespace FruitsSample
             OnSpinStopped?.Invoke();
         }
 
-        public void StartWin(Symbol winSymbol)
+        public void StartWin(Symbol winSymbol, long winAmount, string winCurrency)
         {
             var winReels = _reels.Where(r=>r.FinalSymbol == winSymbol).ToArray();
             foreach (var reel in winReels)
             {
                 reel.StartWin();
             }
+            _winBigText.gameObject.SetActive(true);
+            StartCoroutine(AnimationHelper.ScaleUp(_winBigText.transform, Vector3.zero, Vector3.one, 0.5f));
+            StartCoroutine(AnimationHelper.CountWin(0, winAmount, 1.2f, 
+                (win) =>
+                {
+                    _winBigText.text = CurrencyHelper.FormatMoney(win, winCurrency);
+                }));
         }
 
         private void StopWinAnimation()
@@ -166,6 +182,7 @@ namespace FruitsSample
             {
                 reel.StopWin();
             }
+            _winBigText.gameObject.SetActive(false);
         }
         
         private bool IsSpinning()
@@ -178,6 +195,12 @@ namespace FruitsSample
                 }
             }
             return false;
+        }
+
+        private void OnClickTestCombination(Symbol[] symbols)
+        {
+            _info.Hide();
+            OnTestSymbols?.Invoke(symbols);
         }
     }
 }

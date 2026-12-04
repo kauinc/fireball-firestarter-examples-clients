@@ -39,12 +39,16 @@ namespace FruitsSample
             _view.OnClickBetDecrease += OnBetDecreaseClicked;
             _view.OnClickBetIncrease += OnBetIncreaseClicked;
             _view.OnSpinStopped += OnSpinStopped;
+            _view.OnTestSymbols += OnTestSymbolsClicked;
         }
 
         public void Dispose()
         {
             _view.OnClickSpin -= OnSpinClicked;
+            _view.OnClickBetDecrease -= OnBetDecreaseClicked;
+            _view.OnClickBetIncrease -= OnBetIncreaseClicked;
             _view.OnSpinStopped -= OnSpinStopped;
+            _view.OnTestSymbols += OnTestSymbolsClicked;
         }
 
         private void Initialize()
@@ -85,6 +89,17 @@ namespace FruitsSample
 
         private void OnSpinClicked()
         {
+            TrySpin();
+        }
+        
+        
+        private void OnTestSymbolsClicked(Symbol[] testSymbols)
+        {
+            TrySpin(testSymbols);
+        }
+
+        private void TrySpin(Symbol[] testSymbols = null)
+        {
             if (_status == SlotStatus.Spinning)
                 return;
 
@@ -103,7 +118,7 @@ namespace FruitsSample
             
             _view.StartSpin();
 
-            var request = new SpinRequest(_gameState.BetAmount, _fireball.CurrentSession);
+            var request = new SpinRequest(_gameState.BetAmount, testSymbols, _fireball.CurrentSession);
             _fireball.SendRequest<SpinRequest, SpinResponse>(request, OnSpinResult, OnSpinError);
         }
 
@@ -143,7 +158,7 @@ namespace FruitsSample
 
             if (isWin)
             {
-                _view.StartWin(_gameState.Symbols[0]);
+                _view.StartWin(_gameState.Symbols[0], _gameState.WinAmount, _gameState.Currency);
             }
         }
         

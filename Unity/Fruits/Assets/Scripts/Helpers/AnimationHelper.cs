@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -55,6 +56,26 @@ namespace FruitsSample
             }
         }
 
+        public static IEnumerator CountWin(long startValue, long endValue, float duration, Action<long> onUpdate)
+        {
+            var elapsed = 0f;
+            var preValue = startValue;
+            var currentValue = endValue;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                preValue = currentValue;
+                currentValue = Mathf.RoundToInt(Mathf.Lerp(startValue, endValue, Mathf.Clamp01(elapsed / duration)));
+                if (currentValue != preValue)
+                {
+                    onUpdate?.Invoke(currentValue);
+                }
+                yield return null;
+            }
+            
+            onUpdate?.Invoke(endValue);
+        }
+        
         private static float EaseOutQuad(float t)
         {
             return 1f - (1f - t) * (1f - t);
