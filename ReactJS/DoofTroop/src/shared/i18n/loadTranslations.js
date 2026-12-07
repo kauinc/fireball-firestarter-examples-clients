@@ -23,11 +23,13 @@ export async function loadTranslations({
   const resolvedGameId = String(
     gameId || session?.gameId || '',
   ).trim()
-  const resolvedLang = String(
-    language || session?.language || 'en',
-  )
-    .trim()
-    .toLowerCase() || 'en'
+  const requestedLang = String(language || session?.language || 'en').trim() || 'en'
+  // Fireball registers these regional codes case-sensitively. The launcher may
+  // lowercase them, so restore the canonical code before requesting translations.
+  const resolvedLang = ({
+    'zh-cn': 'zh-CN',
+    'zh-tw': 'zh-TW',
+  })[requestedLang.replaceAll('_', '-').toLowerCase()] || requestedLang
 
   // Always start from EN so first paint is correct.
   setI18nCatalog(resolvedLang, null)
