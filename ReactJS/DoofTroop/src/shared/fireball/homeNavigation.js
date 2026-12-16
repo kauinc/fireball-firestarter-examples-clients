@@ -1,7 +1,6 @@
-/** QTech requires lobby navigation in the top window; preserve other integrations. */
-export function hasHomeDestination(session) {
-  if (!session?.extra?.qtechOperatorId) return true
-  return validHomeUrl(session.extra.returnUrl ?? session.homeUrl) !== null
+/** QTech launches must not display any Home button. */
+export function showHomeButton(session) {
+  return !session?.extra?.qtechOperatorId
 }
 
 function validHomeUrl(value) {
@@ -14,6 +13,7 @@ function validHomeUrl(value) {
   }
 }
 
+/** QTech requires lobby navigation in the top window; preserve other integrations. */
 export function navigateHome(fireball, browser = window) {
   const session = fireball.session
   if (session?.extra?.qtechOperatorId) {

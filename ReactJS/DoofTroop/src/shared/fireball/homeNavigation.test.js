@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { hasHomeDestination, navigateHome } from './homeNavigation.js'
+import { navigateHome, showHomeButton } from './homeNavigation.js'
 
-test('QTech hides Home without a valid lobby URL', () => {
-  for (const homeUrl of ['', 'javascript:alert(1)', 'not a URL']) {
-    assert.equal(hasHomeDestination({ extra: { qtechOperatorId: 'qt' }, homeUrl }), false)
+test('QTech launches never show Home, with or without a lobby URL', () => {
+  for (const homeUrl of ['', 'https://casino.test/lobby']) {
+    assert.equal(showHomeButton({ extra: { qtechOperatorId: 'qt', returnUrl: homeUrl }, homeUrl }), false)
   }
+})
+
+test('non-QTech launches keep the Home button', () => {
+  assert.equal(showHomeButton({ extra: {} }), true)
+  assert.equal(showHomeButton(undefined), true)
 })
 
 test('QTech navigates the top window while preserving the game frame', () => {
@@ -26,7 +31,6 @@ test('QTech without lobby cannot navigate through an operator close event', () =
 test('other integrations retain their SDK navigation', () => {
   let called = false
   const fireball = { session: {}, goHomePage() { called = true } }
-  assert.equal(hasHomeDestination(fireball.session), true)
   navigateHome(fireball, {})
   assert.equal(called, true)
 })

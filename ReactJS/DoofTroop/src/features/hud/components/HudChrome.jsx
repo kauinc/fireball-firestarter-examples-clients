@@ -8,7 +8,7 @@ import {
 } from '../../../shared/audio/index.js'
 import { gciNotifyAudioVolume } from '../../../shared/fireball/gciBridge.js'
 import { getDoofFireball } from '../../../shared/fireball/client.js'
-import { hasHomeDestination, navigateHome } from '../../../shared/fireball/homeNavigation.js'
+import { navigateHome, showHomeButton } from '../../../shared/fireball/homeNavigation.js'
 import { setHowToPlayOpen } from '../../../shared/fireball/howToPlayStore.js'
 import { useT } from '../../../shared/i18n/index.js'
 import { useDialogFocus } from '../hooks/useDialogFocus.js'
@@ -125,7 +125,7 @@ export function HudMenuChrome({ placement = 'footer' }) {
         >
           {MENU_ITEM_IDS.filter((item) => {
             const session = getDoofFireball().session
-            return item.id !== 'home' || hasHomeDestination(session)
+            return item.id !== 'home' || showHomeButton(session)
           }).map((item) => {
             const icon =
               item.id === 'sound'
