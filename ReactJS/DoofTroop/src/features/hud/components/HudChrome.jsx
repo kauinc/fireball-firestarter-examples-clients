@@ -20,11 +20,7 @@ const MENU_ITEM_IDS = Object.freeze([
     labelKey: 'label_fullscreen',
     icon: uiAssets.fullscreen,
   },
-  {
-    id: 'commentary',
-    labelKey: 'label_commentary',
-    icon: uiAssets.menuIcons.commentary,
-  },
+  // Commentary is hidden until live AI commentary is implemented.
   {
     id: 'howToPlay',
     labelKey: 'label_how_to_play',

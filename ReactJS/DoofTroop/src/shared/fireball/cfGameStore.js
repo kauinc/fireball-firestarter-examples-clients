@@ -82,6 +82,15 @@ export function setCfBusy(busy) {
   commit({ busy: Boolean(busy) })
 }
 
+/**
+ * Non-blocking notice in the error strip (never wipes the board).
+ * @param {string} name
+ * @param {string} reason
+ */
+export function showCfNotice(name, reason) {
+  commit({ lastError: Object.freeze({ name, reason, blocking: false }) })
+}
+
 export function clearCfError() {
   if (!snapshot.lastError) return
   commit({ lastError: null })

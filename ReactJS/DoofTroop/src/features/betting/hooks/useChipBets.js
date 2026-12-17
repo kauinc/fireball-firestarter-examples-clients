@@ -14,6 +14,7 @@ import { roundMoney, stackTotal } from '../utils/chipMath.js'
 import {
   getCfGameSnapshot,
   markUndoAvailable,
+  showCfNotice,
   useCfGameState,
 } from '../../../shared/fireball/cfGameStore.js'
 import { usesCfWallet } from '../../../shared/fireball/gameMode.js'
@@ -40,9 +41,15 @@ import {
   localUndoBets,
 } from '../local/localWallet.js'
 import { gciOpenDepositMenu } from '../../../shared/fireball/gciBridge.js'
+import { t } from '../../../shared/i18n/i18nStore.js'
 
 function isInsufficient(reason) {
   return typeof reason === 'string' && /insufficient/i.test(reason)
+}
+
+function notifyInsufficient() {
+  showCfNotice('insufficient_funds', t('label_insufficient_funds'))
+  gciOpenDepositMenu()
 }
 
 function exceedsMaxBet(bets) {
@@ -141,7 +148,7 @@ export function useChipBets(
     ;(async () => {
       const stake = betsStakeTotal(carry.bets)
       if (stake > getBalance()) {
-        gciOpenDepositMenu()
+        notifyInsufficient()
         clearCarryForwardSeed(roundId)
         onCarryForwardRejectedRef.current?.()
         markCarryForwardCharged(roundId)
@@ -170,7 +177,7 @@ export function useChipBets(
       if (cancelled) return
       markCarryForwardCharged(roundId)
       if (!result.ok) {
-        if (isInsufficient(result.reason)) gciOpenDepositMenu()
+        if (isInsufficient(result.reason)) notifyInsufficient()
         clearCarryForwardSeed(roundId)
         onCarryForwardRejectedRef.current?.()
       } else {
@@ -196,7 +203,7 @@ export function useChipBets(
       )
       if (exceedsRoundStake(nextStake)) return false
       if (nextStake > getBalance()) {
-        gciOpenDepositMenu()
+        notifyInsufficient()
         return false
       }
 
@@ -222,7 +229,7 @@ export function useChipBets(
           })
 
       if (result.ok) markUndoAvailable(true)
-      else if (isInsufficient(result.reason)) gciOpenDepositMenu()
+      else if (isInsufficient(result.reason)) notifyInsufficient()
       return result.ok
     },
     [roundId, remote],
@@ -288,7 +295,7 @@ export function useChipBets(
       ? await cfRepeatLast(roundId)
       : localRepeatLast(roundId)
     if (result.ok) markUndoAvailable(true)
-    else if (isInsufficient(result.reason)) gciOpenDepositMenu()
+    else if (isInsufficient(result.reason)) notifyInsufficient()
     return result.ok
   }, [roundId, remote])
 
@@ -312,7 +319,7 @@ export function useChipBets(
       ? await cfDoubleBets(roundId)
       : localDoubleBets(roundId)
     if (result.ok) markUndoAvailable(true)
-    else if (isInsufficient(result.reason)) gciOpenDepositMenu()
+    else if (isInsufficient(result.reason)) notifyInsufficient()
     return result.ok
   }, [roundId, remote])
 

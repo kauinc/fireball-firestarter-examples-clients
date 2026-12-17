@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react'
-import { URL_PARAMS } from 'fireball-fireworks-sdk-client'
+import { CurrencyHelper, URL_PARAMS } from 'fireball-fireworks-sdk-client'
 import { getDoofFireball } from '../../../shared/fireball/client.js'
 import {
   gameStateFromTransaction,
   replayViewFromGameState,
 } from '../utils/replayFromGameState.js'
+import { replayCurrency } from '../utils/replayCurrency.js'
 
 /**
  * @typedef {import('fireball-fireworks-sdk-client').Transaction} FireballTransaction
@@ -38,7 +39,17 @@ function freezeSnapshot() {
   })
 }
 
+/** Show amounts in the currency of the replayed round, not the launch default. */
+function applyReplayCurrency() {
+  const currency = replayCurrency(transactions[index])
+  const session = getDoofFireball()?.session
+  if (!currency || !session || session.currency === currency) return
+  session.currency = currency
+  CurrencyHelper.setSession(session)
+}
+
 function emit() {
+  applyReplayCurrency()
   snapshot = freezeSnapshot()
   for (const listener of listeners) listener()
 }
