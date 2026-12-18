@@ -10,6 +10,7 @@ import {
 } from 'fireball-fireworks-sdk-client'
 import { loadTranslations } from '../i18n/loadTranslations.js'
 import { readFireballEnv, FUN_START_BALANCE_CENTS } from './config.js'
+import { retryAsync } from './retryAsync.js'
 import { isCoinsMode, setActiveGameMode, usesCfWallet } from './gameMode.js'
 import { applyChipLadderFromSession } from '../../features/betting/state/chipLadderStore.js'
 import { getBalance, setBalance } from '../../features/betting/state/balanceStore.js'
@@ -71,8 +72,20 @@ export async function connectFireball() {
       window.location.search || '',
     )
 
+  // The SignalR connect can fail transiently behind the multi-instance router
+  // (handshake and WebSocket landing on different instances). Retry quietly so
+  // the player keeps seeing "connecting" instead of a raw transport error.
+  const initWithRetry = (settings) =>
+    retryAsync(() => fireball.init(settings), {
+      onRetry: (err, attempt) =>
+        console.warn(
+          `[fireball] init attempt ${attempt + 1} failed, retrying:`,
+          err?.message ?? err,
+        ),
+    })
+
   if (hasLaunchQuery) {
-    await fireball.init()
+    await initWithRetry()
   } else {
     const operatorPlayerId = crypto.randomUUID()
     const token = crypto.randomUUID()
@@ -83,7 +96,7 @@ export async function connectFireball() {
           ? 'COINS'
           : env.currency
         : env.currency
-    await fireball.init({
+    await initWithRetry({
       gameId: env.gameId,
       environment: env.environment,
       gameMode,

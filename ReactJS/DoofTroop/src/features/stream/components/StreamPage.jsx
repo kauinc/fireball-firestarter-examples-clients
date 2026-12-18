@@ -150,7 +150,7 @@ export function StreamPage() {
         <StreamShell>
           <LoadingScreen
             status={LoadingStatus.LOADING}
-            label={fireballError ? String(fireballError) : t('label_tap_to_retry')}
+            label={t('label_tap_to_retry')}
           />
           <button
             type="button"
